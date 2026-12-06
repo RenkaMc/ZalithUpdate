@@ -40,6 +40,7 @@ import net.kdt.pojavlaunch.tasks.AsyncMinecraftDownloader
 import net.kdt.pojavlaunch.tasks.MinecraftDownloader
 import net.kdt.pojavlaunch.utils.JREUtils
 import net.kdt.pojavlaunch.value.MinecraftAccount
+import net.kdt.pojavlaunch.SdlSupport
 import org.greenrobot.eventbus.EventBus
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
@@ -317,12 +318,23 @@ object LaunchGame {
 
         val runtime = MultiRTUtils.forceReread(javaRuntime)
         val versionInfo = Tools.getVersionInfo(minecraftVersion)
+
+        // Deteksi kebutuhan SDL3
+        val requiresSdl3 = SdlSupport.isSdl3Version(versionInfo)
+
+                           L.ogger.appendToLog(
+                               "SDL3: Minecraft $
+                               {minecraftVersion.getVersionName()}, 
+                               required=$requiresSdl3"
+                               )
+
         val gameDirPath = minecraftVersion.getGameDir()
 
         applyGraphicsBackendOverrideIfNeeded(
-            minecraftVersion = minecraftVersion,
-            gameDir = gameDirPath
-        )
+        minecraftVersion = minecraftVersion,
+        gameDir = gameDirPath
+    )
+
 
         Tools.disableSplash(gameDirPath)
         val launchClassPath = Tools.generateLaunchClassPath(versionInfo, minecraftVersion)
