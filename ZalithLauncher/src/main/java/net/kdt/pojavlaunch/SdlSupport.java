@@ -1,17 +1,31 @@
+
 package net.kdt.pojavlaunch;
 
-import net.kdt.pojavlaunch.firefly.JMinecraftVersionList;
-import net.kdt.pojavlaunch.firefly.value.DependentLibrary;
+import net.kdt.pojavlaunch.value.DependentLibrary;
 import org.jackhuang.hmcl.util.versioning.VersionNumber;
 
+/**
+ * Detects Minecraft versions that require SDL3 support.
+ */
 public final class SdlSupport {
-    private SdlSupport() {}
+
+    private SdlSupport() {
+    }
 
     public static boolean isSdl3Version(
             JMinecraftVersionList.Version versionInfo) {
-        if (versionInfo != null && versionInfo.libraries != null) {
+
+        if (versionInfo == null) {
+            return false;
+        }
+
+        // Detect SDL3 from Minecraft libraries.
+        if (versionInfo.libraries != null) {
             for (DependentLibrary library : versionInfo.libraries) {
-                if (library == null || library.name == null) continue;
+
+                if (library == null || library.name == null) {
+                    continue;
+                }
 
                 if (library.name.startsWith("org.lwjgl:lwjgl-sdl")
                         || library.name.startsWith("org.lwjgl.lwjgl:lwjgl-sdl")) {
@@ -20,10 +34,18 @@ public final class SdlSupport {
             }
         }
 
-        if (versionInfo == null || versionInfo.id == null) return false;
+        // Fallback: detect Minecraft 26.3 and newer.
+        if (versionInfo.id == null || versionInfo.id.isEmpty()) {
+            return false;
+        }
 
-        return VersionNumber.compare(
-                VersionNumber.asVersion(versionInfo.id).getCanonical(),
-                "26.3") >= 0;
+        try {
+            return VersionNumber.compare(
+                    VersionNumber.asVersion(versionInfo.id).getCanonical(),
+                    "26.3"
+            ) >= 0;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }
